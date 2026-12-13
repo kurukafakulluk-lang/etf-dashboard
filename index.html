@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ETF Dashboard · Sample funds</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f7;color:#132f40;font:16px/1.5 system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:6vh 4vw}
+h1{font-size:clamp(32px,6vw,54px);letter-spacing:-.05em;margin:6px 0}
+small{color:#006e64;font-weight:700;letter-spacing:.1em}
+form{display:flex;flex-wrap:wrap;gap:16px;margin:28px 0}
+select{display:block;font:inherit;background:white;color:inherit;padding:10px;border:1px solid #bbccd3;border-radius:6px}
+section{background:white;border:1px solid #dce6ed;border-radius:14px;overflow:hidden}
+article,header{display:grid;grid-template-columns:2fr 1fr 1.4fr;align-items:center;padding:18px;gap:8px;border-bottom:1px solid #e6eef1}
+header{background:#143347;color:white;font-size:14px}
+span{display:block;font-size:14px;color:#486273}
+meter{display:block;width:100%}
+.track{position:relative;background:#eef3f6;height:8px;margin-top:6px;border-radius:4px}
+.track:after{position:absolute;content:"";left:50%;height:100%;border-left:1px solid #597482}
+.bar{position:absolute;height:100%;border-radius:4px}
+@media(max-width:480px){article,header{padding:12px;font-size:14px}span{font-size:12px}}
+</style>
+<main>
+<small>FUND RESEARCH / DEMO</small>
+<h1>ETF comparison</h1>
+<p>Explore fictional funds. The centre of each return bar marks zero.</p>
+<form>
+<label>Category<select id="category"><option>All</option><option>Equity</option><option>Bonds</option></select></label>
+<label>Order by<select id="order"><option>Lowest annual fee</option><option>Highest return</option></select></label>
+</form>
+<section aria-label="Fund comparison">
+<header><b>Fund</b><b>Fee</b><b>1Y return</b></header>
+<div id="rows" aria-live="polite"></div>
+</section>
+<p>Illustrative figures only. All bars use the same scale, from −20% to +20%.</p>
+</main>
+<script>
+const funds = [
+  ['Broad market', 'Equity', 0.08, 11.2],
+  ['Short duration', 'Bonds', 0.06, 3.4],
+  ['Small companies', 'Equity', 0.21, -5.6],
+  ['Long duration', 'Bonds', 0.12, -2.1],
+  ['Global dividend', 'Equity', 0.17, 8.3]
+];
+const category = document.querySelector('#category');
+const order = document.querySelector('#order');
+function render() {
+  const visible = funds.filter(fund => category.value === 'All' || fund[1] === category.value);
+  visible.sort((a,b) => order.selectedIndex === 0 ? a[2]-b[2] : b[3]-a[3]);
+  document.querySelector('#rows').innerHTML = visible.map(([name, group, fee, change]) => {
+    const left = 50 + Math.min(0, change) * 2.5;
+    const width = Math.abs(change) * 2.5;
+    const colour = change < 0 ? '#b44538' : '#007b70';
+    return `<article><div><b>${name}</b><span>${group}</span></div>
+      <div>${fee.toFixed(2)}%</div><div>${change > 0 ? '+' : ''}${change.toFixed(1)}%
+      <div aria-hidden="true" class="track"><div class="bar" style="left:${left}%;width:${width}%;background:${colour}"></div></div></div></article>`;
+  }).join('');
+}
+document.querySelector('form').addEventListener('change',render);
+render();
+</script>
+</html>
